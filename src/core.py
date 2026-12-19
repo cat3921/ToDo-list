@@ -5,9 +5,6 @@ class Task:
     taskType : str
     content: str
 
-    def __str__(self) -> str:
-        return f"taskType: {self.taskType}, content: {self.content}"
-
 tasks = {
     "uncomplited": {
         "fastTime" : [],
