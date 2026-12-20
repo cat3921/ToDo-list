@@ -3,49 +3,29 @@ from dataclasses import dataclass
 @dataclass
 class Task:
     taskType : str
-    content: str
+    name: str
+    status: str = "uncomplited"
 
-tasks = {
-    "uncomplited": {
-        "fastTime" : [],
-        "slowTime" : []
-    },
+class Core:
+    tasks: list[Task] = []
 
-    "completed" : {
-        "fastTime" : [],
-        "slowTime" : []
-    }
-}
+    def addTask(self,task: Task):
+        self.tasks.append(task)
 
-def addTask(task: Task):
-    tasks["uncomplited"][task.taskType].append(task)
+    def delTask(self,task: Task):
+        if task in self.tasks:
+            self.tasks.remove(task)
 
-def addComplTask(task: Task):
-    tasks["completed"][task.taskType].append(task)
+    def restatusTask(self,task: Task, newStatus: str):
+        for x,tsk in enumerate(self.tasks):
+            if (tsk == task):
+                self.tasks[x].status = newStatus
+                return
 
-def delTask(task: Task, isCompleted: bool):
-    status = "completed" if isCompleted else "uncomplited"
-    target_list = tasks[status][task.taskType]
-    
-    if task in target_list:
-        target_list.remove(task)
+        raise IndexError
 
-def moveTask(isUncompl,fromCompl,task: Task):
-    if (isUncompl == fromCompl):
-        if (isUncompl):
-            addComplTask(task)
-            delTask(task,False)
-
+    def moveTask(self,task: Task):
+        if (task.status != "complited"):
+            task.status = "complited"
         else:
-            addTask(task)
-            delTask(task,True)
-
-if __name__ == "__main__":
-    task = Task("fastTime","сделать первый запуск")
-    print(tasks)
-
-    addTask(task)
-    print(tasks)
-
-    moveTask(True,True,task)
-    print(tasks)
+            task.status = "uncomplited"
