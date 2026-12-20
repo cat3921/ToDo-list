@@ -1,8 +1,3 @@
-from typing import Any, Tuple
-import customtkinter as ctk
-from src.assets import TaskDrawDTO
-
-
 from typing import Any, Callable, Tuple
 import customtkinter as ctk
 from src.assets import TaskDrawDTO
@@ -31,20 +26,68 @@ class DrawTask(ctk.CTkFrame):
         self.label = ctk.CTkLabel(self, text=task_dto.name, wraplength=145, justify="left")
         self.label.pack(padx=8, pady=8, anchor="w")
 
-        # Вешаем обработчик клика на все элементы карточки
         for widget in (self, self.label):
             widget.bind("<Button-1>", self._handle_click)
-            widget.configure(cursor="hand2")  # Меняем курсор на "руку" при наведении
+            widget.configure(cursor="hand2")
 
     def _handle_click(self, event):
         if self.on_click:
             self.on_click(self.task_dto)
 
+class AddTaskMenu(ctk.CTkFrame):
+    def __init__(
+            self,
+            master: Any, 
+            fg_color: str | Tuple[str, str] | None = None, 
+    ):
+        super().__init__(
+            master=master, 
+            width=400,
+            height=300,
+            corner_radius=20, 
+            fg_color=fg_color, 
+        )
+
+        self.option_menu = ctk.CTkOptionMenu(
+            self,
+            values=["срочная", "несрочная", "сделанная"],
+            command=self.on_task_type_clicked
+        )
+        self.option_menu.place(x=0,y=30)
+
+        self.menuName = ctk.CTkLabel(self,text="Создание новой задачи")
+        self.menuName.place(x=0,y=0)
+
+        self.createBtn = ctk.CTkButton(self,height=30,text="создать новую задачу")
+        self.createBtn.place(x=200,y=250)
+
+        self.btnUndo = ctk.CTkButton(self,height=30,text="отмена",command=self.hide)
+        self.btnUndo.place(x=50,y=250)
+
+        self.returned_task_dto = TaskDrawDTO("пример имени",0,"unurgent","uncomplited")
+
+    def on_task_type_clicked(self,item: str):
+        if item == "сделанная":
+            self.returned_task_dto.status = "complited"
+        else:
+            if item == "срочная":
+                newType = "urgent"
+            else:
+                newType = "unurgent"
+
+            self.returned_task_dto.taskType = newType
+
+    def hide(self):
+        self.place_forget()
+
+    def show(self):
+        self.place(x=250,y=50)
+
 
 class App(ctk.CTk):
     def __init__(self, fg_color: str | Tuple[str, str] | None = None):
         super().__init__(fg_color)
-        self.geometry("804x400")
+        self.geometry("804x450")
         self.resizable(False, False)
 
         self.taskList: list[TaskDrawDTO] = []
@@ -59,6 +102,9 @@ class App(ctk.CTk):
             self, width=604, height=400, corner_radius=10, fg_color="#1f1f1f"
         )
         self.tasksPanel.place(x=200, y=0)
+
+        self.toolMenuPanel = ctk.CTkFrame(self,800,46,10)
+        self.toolMenuPanel.place(x=0,y=402)
 
         # Категории
         self.urgentTaskPanel = ctk.CTkScrollableFrame(
@@ -91,12 +137,18 @@ class App(ctk.CTk):
         )
         self.completedTaskPanel.place(x=404, y=0)
 
+        # Другое
+        self.btnAddTask = ctk.CTkButton(self.toolMenuPanel,60,40,20,text="Новая задача",command=self.on_new_task_btn_clicked)
+        self.btnAddTask.place(x=670,y=3)
+
+        self.addTaskMenu = AddTaskMenu(self)
+
     def place_task(self, task_dto: TaskDrawDTO):
         if task_dto.status == "uncomplited":
             if task_dto.taskType == "urgent":
                 target_panel = self.urgentTaskPanel
             else:
-                target_panel = self.completedTaskPanel
+                target_panel = self.unurgentTaskPanel
         else:
             target_panel = self.completedTaskPanel
 
@@ -121,4 +173,7 @@ class App(ctk.CTk):
             self.place_task(tsk)
 
     def on_task_clicked(self, task_dto: TaskDrawDTO):
-        print(f"Кликнули на задачу: {task_dto.name}")
+        pass
+
+    def on_new_task_btn_clicked(self):
+        self.addTaskMenu.show()

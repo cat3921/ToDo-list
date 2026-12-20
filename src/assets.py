@@ -6,9 +6,3 @@ class TaskDrawDTO:
     pos: int
     taskType: str
     status: str
-
-@dataclass(frozen=True)
-class Color:
-    r: int
-    g: int
-    b: int

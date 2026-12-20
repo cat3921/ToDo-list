@@ -23,7 +23,10 @@ class ToDoList():
 
     def demo(self):
         tasktest = TaskDrawDTO("тестовый запуск:\nсделать тестовый запуск ",0,"urgent","uncomplited")
+        tasktest2 = TaskDrawDTO("доделать дела ",0,"urgent","uncomplited")
+
         self.app.taskList.append(tasktest)
+        self.app.taskList.append(tasktest2)
 
         self.app.reload_task_list()
         self.app.mainloop()
