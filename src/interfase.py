@@ -1,13 +1,13 @@
 from typing import Any, Callable, Tuple
 import customtkinter as ctk
-from src.assets import TaskDrawDTO
+from src.assets import Task
 
 class DrawTask(ctk.CTkFrame):
     def __init__(
         self,
         master: Any,
-        task_dto: TaskDrawDTO,
-        on_click: Callable[[TaskDrawDTO], None] | None = None,
+        task_dto: Task,
+        on_click: Callable[[Task], None] | None = None,
         width: int = 160,
         height: int = 50,
         corner_radius: int = 8,
@@ -34,19 +34,19 @@ class DrawTask(ctk.CTkFrame):
         if self.on_click:
             self.on_click(self.task_dto)
 
-class AddTaskMenu(ctk.CTkFrame):
+class AddTaskMenu(ctk.CTkToplevel):
     def __init__(
             self,
             master: Any, 
+            commandOnBtnAddTaskClick: Any,
             fg_color: str | Tuple[str, str] | None = None, 
     ):
-        super().__init__(
-            master=master, 
-            width=400,
-            height=300,
-            corner_radius=20, 
-            fg_color=fg_color, 
-        )
+        super().__init__(master=master, fg_color=fg_color)
+
+        self.title = "Создание новой задачи"
+        self.geometry("400x300")
+
+        self.commandOnBtnAddTaskClick = commandOnBtnAddTaskClick
 
         self.option_menu = ctk.CTkOptionMenu(
             self,
@@ -55,16 +55,13 @@ class AddTaskMenu(ctk.CTkFrame):
         )
         self.option_menu.place(x=0,y=30)
 
-        self.menuName = ctk.CTkLabel(self,text="Создание новой задачи")
-        self.menuName.place(x=0,y=0)
-
         self.createBtn = ctk.CTkButton(self,height=30,text="создать новую задачу")
         self.createBtn.place(x=200,y=250)
 
-        self.btnUndo = ctk.CTkButton(self,height=30,text="отмена",command=self.hide)
+        self.btnUndo = ctk.CTkButton(self,height=30,text="отмена",command=self.destroy)
         self.btnUndo.place(x=50,y=250)
 
-        self.returned_task_dto = TaskDrawDTO("пример имени",0,"unurgent","uncomplited")
+        self.returned_task_dto = Task("пример имени","unurgent","uncomplited")
 
     def on_task_type_clicked(self,item: str):
         if item == "сделанная":
@@ -77,20 +74,15 @@ class AddTaskMenu(ctk.CTkFrame):
 
             self.returned_task_dto.taskType = newType
 
-    def hide(self):
-        self.place_forget()
-
-    def show(self):
-        self.place(x=250,y=50)
-
+    def on_btn_create_click(self):
+        self.commandOnBtnAddTaskClick(self.returned_task_dto) # type: ignore
+        self.destroy()
 
 class App(ctk.CTk):
     def __init__(self, fg_color: str | Tuple[str, str] | None = None):
         super().__init__(fg_color)
         self.geometry("804x450")
         self.resizable(False, False)
-
-        self.taskList: list[TaskDrawDTO] = []
 
         # Каркас
         self.prospectsPanel = ctk.CTkFrame(
@@ -141,9 +133,9 @@ class App(ctk.CTk):
         self.btnAddTask = ctk.CTkButton(self.toolMenuPanel,60,40,20,text="Новая задача",command=self.on_new_task_btn_clicked)
         self.btnAddTask.place(x=670,y=3)
 
-        self.addTaskMenu = AddTaskMenu(self)
+        self.addTaskMenu = ctk.CTkBaseClass(self)
 
-    def place_task(self, task_dto: TaskDrawDTO):
+    def place_task(self, task_dto: Task):
         if task_dto.status == "uncomplited":
             if task_dto.taskType == "urgent":
                 target_panel = self.urgentTaskPanel
@@ -159,7 +151,7 @@ class App(ctk.CTk):
         )
         task_widget.pack(pady=4, padx=2, fill="x")
 
-    def reload_task_list(self):
+    def reload_task_list(self, newTaskList: list[Task]):
         panels = (
             self.urgentTaskPanel,
             self.unurgentTaskPanel,
@@ -169,11 +161,14 @@ class App(ctk.CTk):
             for widget in panel.winfo_children():
                 widget.destroy()
 
-        for tsk in self.taskList:
+        for tsk in newTaskList:
             self.place_task(tsk)
 
-    def on_task_clicked(self, task_dto: TaskDrawDTO):
+    def on_task_clicked(self, task_dto: Task):
+        pass
+
+    def on_make_task_btn_clicked(self,task_dto: Task):
         pass
 
     def on_new_task_btn_clicked(self):
-        self.addTaskMenu.show()
+        self.addTaskMenu = AddTaskMenu(self,self.on_make_task_btn_clicked) # type: ignore

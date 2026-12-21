@@ -1,6 +1,6 @@
 from src.core import Core
 from src.interfase import App
-from src.assets import TaskDrawDTO
+from src.assets import Task
 
 class ToDoList():
     def __init__(self) -> None:
@@ -9,26 +9,24 @@ class ToDoList():
 
         self.app.on_task_clicked = self.onTaskClick
 
-    def onTaskClick(self,task_dto: TaskDrawDTO):
-        self.app.taskList.remove(task_dto)
-        newTaskDrawDTO = TaskDrawDTO(
-            task_dto.name,
-            task_dto.pos,
-            task_dto.taskType,
-            "complited" if task_dto.status != "complited" else "uncomplited"
-        )
-        self.app.taskList.append(newTaskDrawDTO)
+    def onTaskClick(self,task_dto: Task):
+        self.core.restatusTask(task_dto,"complited" if task_dto.status != "complited" else "uncomplited")
+        self.app.reload_task_list(self.core.tasks)
 
-        self.app.reload_task_list()
+    #def addCoreTask(self,taskDTO: TaskDrawDTO):
+
+
+    #def on_make_task_btn_clicked(self,task_dto: TaskDrawDTO):
+    #    self.core.ta
 
     def demo(self):
-        tasktest = TaskDrawDTO("тестовый запуск:\nсделать тестовый запуск ",0,"urgent","uncomplited")
-        tasktest2 = TaskDrawDTO("доделать дела ",0,"urgent","uncomplited")
+        tasktest = Task("тестовый запуск:\nсделать тестовый запуск ","urgent","uncomplited")
+        tasktest2 = Task("доделать дела ","unurgent","uncomplited")
 
-        self.app.taskList.append(tasktest)
-        self.app.taskList.append(tasktest2)
+        self.core.tasks.append(tasktest)
+        self.core.tasks.append(tasktest2)
 
-        self.app.reload_task_list()
+        self.app.reload_task_list(self.core.tasks)
         self.app.mainloop()
 
 

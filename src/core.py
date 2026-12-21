@@ -1,10 +1,5 @@
 from dataclasses import dataclass
-
-@dataclass
-class Task:
-    taskType : str
-    name: str
-    status: str = "uncomplited"
+from src.assets import Task
 
 class Core:
     tasks: list[Task] = []
