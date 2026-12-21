@@ -8,16 +8,15 @@ class ToDoList():
         self.core = Core()
 
         self.app.on_task_clicked = self.onTaskClick
+        self.app.on_make_task_btn_clicked = self.on_make_task_btn_clicked
 
     def onTaskClick(self,task_dto: Task):
         self.core.restatusTask(task_dto,"complited" if task_dto.status != "complited" else "uncomplited")
         self.app.reload_task_list(self.core.tasks)
 
-    #def addCoreTask(self,taskDTO: TaskDrawDTO):
-
-
-    #def on_make_task_btn_clicked(self,task_dto: TaskDrawDTO):
-    #    self.core.ta
+    def on_make_task_btn_clicked(self,task_dto: Task):
+        self.core.addTask(task_dto)
+        self.app.reload_task_list(self.core.tasks)
 
     def demo(self):
         tasktest = Task("тестовый запуск:\nсделать тестовый запуск ","urgent","uncomplited")

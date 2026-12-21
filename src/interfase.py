@@ -38,7 +38,7 @@ class AddTaskMenu(ctk.CTkToplevel):
     def __init__(
             self,
             master: Any, 
-            commandOnBtnAddTaskClick: Any,
+            commandOnCreate: Any,
             fg_color: str | Tuple[str, str] | None = None, 
     ):
         super().__init__(master=master, fg_color=fg_color)
@@ -46,7 +46,7 @@ class AddTaskMenu(ctk.CTkToplevel):
         self.title = "Создание новой задачи"
         self.geometry("400x300")
 
-        self.commandOnBtnAddTaskClick = commandOnBtnAddTaskClick
+        self.on_create = commandOnCreate
 
         self.option_menu = ctk.CTkOptionMenu(
             self,
@@ -55,13 +55,13 @@ class AddTaskMenu(ctk.CTkToplevel):
         )
         self.option_menu.place(x=0,y=30)
 
-        self.createBtn = ctk.CTkButton(self,height=30,text="создать новую задачу")
+        self.createBtn = ctk.CTkButton(self,height=30,text="создать новую задачу",command=self._handle_create) # type: ignore
         self.createBtn.place(x=200,y=250)
 
         self.btnUndo = ctk.CTkButton(self,height=30,text="отмена",command=self.destroy)
         self.btnUndo.place(x=50,y=250)
 
-        self.returned_task_dto = Task("пример имени","unurgent","uncomplited")
+        self.returned_task_dto = Task("пример имени","urgent","uncomplited")
 
     def on_task_type_clicked(self,item: str):
         if item == "сделанная":
@@ -75,7 +75,12 @@ class AddTaskMenu(ctk.CTkToplevel):
             self.returned_task_dto.taskType = newType
 
     def on_btn_create_click(self):
-        self.commandOnBtnAddTaskClick(self.returned_task_dto) # type: ignore
+        self.on_create(self.returned_task_dto) # type: ignore
+        self.destroy()
+
+    def _handle_create(self):
+        # Передаем готовый DTO в главное окно и закрываем всплывающее
+        self.on_create(self.returned_task_dto)
         self.destroy()
 
 class App(ctk.CTk):
@@ -167,7 +172,7 @@ class App(ctk.CTk):
     def on_task_clicked(self, task_dto: Task):
         pass
 
-    def on_make_task_btn_clicked(self,task_dto: Task):
+    def on_make_task_btn_clicked(self, task_dto: Task):
         pass
 
     def on_new_task_btn_clicked(self):
