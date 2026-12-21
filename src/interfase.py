@@ -43,29 +43,35 @@ class AddTaskMenu(ctk.CTkToplevel):
     ):
         super().__init__(master=master, fg_color=fg_color)
 
-        self.title = "Создание новой задачи"
+        self.title("Создание новой задачи")
         self.geometry("400x300")
+        self.transient(master)
+        self.after(10, self._make_modal)
 
         self.on_create = commandOnCreate
-
-        self.option_menu = ctk.CTkOptionMenu(
-            self,
-            values=["срочная", "несрочная", "сделанная"],
-            command=self.on_task_type_clicked
-        )
-        self.option_menu.place(x=0,y=30)
-
-        self.createBtn = ctk.CTkButton(self,height=30,text="создать новую задачу",command=self._handle_create) # type: ignore
-        self.createBtn.place(x=200,y=250)
-
-        self.btnUndo = ctk.CTkButton(self,height=30,text="отмена",command=self.destroy)
-        self.btnUndo.place(x=50,y=250)
-
         self.returned_task_dto = Task("пример имени","urgent","uncomplited")
 
+        self.time_option_menu = ctk.CTkOptionMenu(self, values=["срочная", "несрочная", "сделанная"], command=self.on_task_type_clicked)
+        self.createBtn = ctk.CTkButton(self,height=30,text="создать новую задачу",command=self._handle_create)
+        self.btnUndo = ctk.CTkButton(self,height=30,text="отмена",command=self.destroy)
+        self.nameLable = ctk.CTkLabel(self,text="в чем заключается задача:")
+        self.nameEntery = ctk.CTkTextbox(self,200,60,10)
+        self.timeLable = ctk.CTkLabel(self,text="время на выполнение задачи:")
+
+        
+        self.createBtn.place(x=200,y=250)
+        self.btnUndo.place(x=50,y=250)
+
+        self.nameLable.place(x=0,y=0)
+        self.nameEntery.place(x=170,y=0)
+        
+        self.timeLable.place(x=0,y=70)
+        self.time_option_menu.place(x=190,y=70)
+        
     def on_task_type_clicked(self,item: str):
         if item == "сделанная":
             self.returned_task_dto.status = "complited"
+            self.returned_task_dto.taskType = "unurgent"
         else:
             if item == "срочная":
                 newType = "urgent"
@@ -78,8 +84,12 @@ class AddTaskMenu(ctk.CTkToplevel):
         self.on_create(self.returned_task_dto) # type: ignore
         self.destroy()
 
+    def _make_modal(self):
+        self.focus_force()
+        self.grab_set()
+
     def _handle_create(self):
-        # Передаем готовый DTO в главное окно и закрываем всплывающее
+        self.returned_task_dto.name = self.nameEntery.get("1.0", "end")
         self.on_create(self.returned_task_dto)
         self.destroy()
 
