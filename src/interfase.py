@@ -93,6 +93,32 @@ class AddTaskMenu(ctk.CTkToplevel):
         self.on_create(self.returned_task_dto)
         self.destroy()
 
+class CategorialPanel(ctk.CTkFrame):
+    def __init__(self,master):
+        super().__init__(master,width=198, height=400, fg_color="#292929")
+        self.scrollPanel = ctk.CTkScrollableFrame(self,176,390,fg_color="#292929")
+
+        self.scrollPanel.place(x=2,y=5)
+
+    def place_task_categ(self, text:str):
+        categ_widget = ctk.CTkButton(
+            master = self.scrollPanel,
+            text = text,
+            fg_color="#303030",
+            command= lambda: self.if_category_clicked(text)
+        )
+        categ_widget.pack(pady=4, padx=2, fill="x")
+
+    def reload_task_list(self, newTaskList: list[str]):
+        for widget in self.scrollPanel.winfo_children():
+            widget.destroy()
+
+        for ctg in newTaskList:
+            self.place_task_categ(ctg)
+
+    def if_category_clicked(self,category: str):
+        pass
+    
 class App(ctk.CTk):
     def __init__(self, fg_color: str | Tuple[str, str] | None = None):
         super().__init__(fg_color)
@@ -100,10 +126,9 @@ class App(ctk.CTk):
         self.resizable(False, False)
 
         # Каркас
-        self.prospectsPanel = ctk.CTkFrame(
-            self, width=195, height=400, corner_radius=10, fg_color="#292929"
-        )
+        self.prospectsPanel = CategorialPanel(self)
         self.prospectsPanel.place(x=0, y=0)
+        self.prospectsPanel.if_category_clicked = self.on_category_clicked
 
         self.tasksPanel = ctk.CTkFrame(
             self, width=604, height=400, corner_radius=10, fg_color="#1f1f1f"
@@ -150,6 +175,8 @@ class App(ctk.CTk):
 
         self.addTaskMenu = ctk.CTkBaseClass(self)
 
+        self.now_category: str = "test"
+
     def place_task(self, task_dto: Task):
         if task_dto.status == "uncomplited":
             if task_dto.taskType == "urgent":
@@ -184,6 +211,13 @@ class App(ctk.CTk):
 
     def on_make_task_btn_clicked(self, task_dto: Task):
         pass
+
+    def update_after_categ_clk(self,category: str):
+        pass
+
+    def on_category_clicked(self,category: str):
+        self.now_category = category
+        self.update_after_categ_clk(category)
 
     def on_new_task_btn_clicked(self):
         self.addTaskMenu = AddTaskMenu(self,self.on_make_task_btn_clicked) # type: ignore

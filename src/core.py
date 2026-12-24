@@ -2,25 +2,25 @@ from dataclasses import dataclass
 from src.assets import Task
 
 class Core:
-    tasks: list[Task] = []
+    tasks: dict[str, list[Task]] = {"test" : [],"test2" : [Task("testtesttest","unurgent","uncomplited")]}
 
-    def addTask(self,task: Task):
-        self.tasks.append(task)
+    def addTask(self,task: Task,category: str):
+        self.tasks[category].append(task)
 
-    def delTask(self,task: Task):
+    def delTask(self,task: Task,category: str):
         if task in self.tasks:
-            self.tasks.remove(task)
+            self.tasks[category].remove(task)
 
-    def restatusTask(self,task: Task, newStatus: str):
-        for x,tsk in enumerate(self.tasks):
+    def add_category(self,newCaneg: str):
+        self.tasks[newCaneg] = []
+
+    def del_category(self,categ: str):
+        self.tasks.pop(categ)
+
+    def restatusTask(self,task: Task,category: str, newStatus: str):
+        for x,tsk in enumerate(self.tasks[category]):
             if (tsk == task):
-                self.tasks[x].status = newStatus
+                self.tasks[category][x].status = newStatus
                 return
 
         raise IndexError
-
-    def moveTask(self,task: Task):
-        if (task.status != "complited"):
-            task.status = "complited"
-        else:
-            task.status = "uncomplited"
