@@ -1,6 +1,8 @@
 from typing import Any, Callable, Tuple
 import customtkinter as ctk
 from src.assets import Task
+from src.calendarUI import DateTimeDialog
+import datetime as dt
 
 class DrawTask(ctk.CTkFrame):
     def __init__(
@@ -51,12 +53,13 @@ class AddTaskMenu(ctk.CTkToplevel):
         self.on_create = commandOnCreate
         self.returned_task_dto = Task("пример имени","urgent","uncomplited")
 
-        self.time_option_menu = ctk.CTkOptionMenu(self, values=["срочная", "несрочная", "сделанная"], command=self.on_task_type_clicked)
         self.createBtn = ctk.CTkButton(self,height=30,text="создать новую задачу",command=self._handle_create)
         self.btnUndo = ctk.CTkButton(self,height=30,text="отмена",command=self.destroy)
         self.nameLable = ctk.CTkLabel(self,text="в чем заключается задача:")
         self.nameEntery = ctk.CTkTextbox(self,200,60,10)
         self.timeLable = ctk.CTkLabel(self,text="время на выполнение задачи:")
+        self.timeText = ctk.CTkLabel(self,text="крайний срок:")
+        self.timeManager = ctk.CTkButton(self,height=30,text="выбрать время",command=self._on_btn_timeManager_clicked)
 
         
         self.createBtn.place(x=200,y=250)
@@ -66,7 +69,7 @@ class AddTaskMenu(ctk.CTkToplevel):
         self.nameEntery.place(x=170,y=0)
         
         self.timeLable.place(x=0,y=70)
-        self.time_option_menu.place(x=190,y=70)
+        self.timeManager.place(x=190,y=70)
         
     def on_task_type_clicked(self,item: str):
         if item == "сделанная":
@@ -92,6 +95,18 @@ class AddTaskMenu(ctk.CTkToplevel):
         self.returned_task_dto.name = self.nameEntery.get("1.0", "end")
         self.on_create(self.returned_task_dto)
         self.destroy()
+
+    def _on_btn_timeManager_clicked(self):
+        DateTimeDialog(self,dt.datetime.now(dt.timezone.utc),self.on_new_time_get)
+
+    def on_new_time_get(self,date:dt.datetime):
+        if (date.day == dt.datetime.now(dt.timezone.utc).day):
+            self.returned_task_dto.taskType = "urgent"
+        elif (date.day > dt.datetime.now(dt.timezone.utc).day):
+            self.returned_task_dto.taskType = "unurgent"
+        else:
+            self.returned_task_dto.taskType = "urgent"
+            self.returned_task_dto.status = "complited"
 
 class CategorialPanel(ctk.CTkFrame):
     def __init__(self,master):
@@ -213,6 +228,9 @@ class App(ctk.CTk):
         pass
 
     def update_after_categ_clk(self,category: str):
+        pass
+
+    def on_open_calendar_clocked(self):
         pass
 
     def on_category_clicked(self,category: str):

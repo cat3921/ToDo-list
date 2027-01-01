@@ -13,13 +13,11 @@ class ToDoList():
 
         self.app.prospectsPanel.reload_task_list(list(self.core.tasks))
 
-
     def _onTaskClick(self,task_dto: Task):
         self.core.restatusTask(task_dto,self.get_now_category(),"complited" if task_dto.status != "complited" else "uncomplited")
         self.app.reload_task_list(self.core.tasks[self.get_now_category()])
 
     def _on_category_clicked(self,category: str):
-        print(category, 1000)
         self.app.reload_task_list(self.core.tasks[category])
         self.app.prospectsPanel.reload_task_list(list(self.core.tasks))
 
