@@ -133,7 +133,101 @@ class CategorialPanel(ctk.CTkFrame):
 
     def if_category_clicked(self,category: str):
         pass
-    
+
+class CollapsibleFrame(ctk.CTkFrame):
+    def __init__(self, master, title="Раздел", **kwargs):
+        super().__init__(master, **kwargs)
+        self.is_open = False
+
+        # Кнопка-заголовок
+        self.header_btn = ctk.CTkButton(
+            self, text=f"▶ {title}", anchor="w", command=self.toggle
+        )
+        self.header_btn.pack(fill="x")
+
+        # Контейнер для содержимого (изначально скрыт)
+        self.content_frame = ctk.CTkFrame(self, fg_color="transparent")
+
+    def toggle(self):
+        title_text = self.header_btn.cget("text")[2:]
+        if self.is_open:
+            self.content_frame.pack_forget()
+            self.header_btn.configure(text=f"▶ {title_text}")
+            self.is_open = False
+        else:
+            self.content_frame.pack(fill="x", padx=10, pady=5)
+            self.header_btn.configure(text=f"▼ {title_text}")
+            self.is_open = True
+
+class EndTimePanel(CollapsibleFrame):
+    def __init__(self, master: Any, day: int):
+        if day == dt.datetime.now().day:
+            title = "now"
+        else:
+            title = f"after {day - dt.datetime.now().day}"
+
+        super().__init__(master, width=604, title=title)
+        self.day = day
+
+        # Родитель — self.content_frame, а размещение — через pack(side="left")
+        self.urgentTaskPanel = ctk.CTkScrollableFrame(
+            self.content_frame,
+            width=170,
+            height=350,
+            corner_radius=10,
+            fg_color="#292929",
+            label_text="Срочные",
+        )
+        self.urgentTaskPanel.pack(side="left", padx=(0, 8), expand=True, fill="both")
+
+        self.unurgentTaskPanel = ctk.CTkScrollableFrame(
+            self.content_frame,
+            width=170,
+            height=350,
+            corner_radius=10,
+            fg_color="#292929",
+            label_text="Несрочные",
+        )
+        self.unurgentTaskPanel.pack(side="left", padx=4, expand=True, fill="both")
+
+        self.completedTaskPanel = ctk.CTkScrollableFrame(
+            self.content_frame,
+            width=170,
+            height=350,
+            corner_radius=10,
+            fg_color="#292929",
+            label_text="Выполненные",
+        )
+        self.completedTaskPanel.pack(side="left", padx=(8, 0), expand=True, fill="both")
+
+    def place_task(self, task_dto: Task):
+        if task_dto.status == "uncomplited":
+            if task_dto.taskType == "urgent":
+                target_panel = self.urgentTaskPanel
+            else:
+                target_panel = self.unurgentTaskPanel
+        else:
+            target_panel = self.completedTaskPanel
+
+        task_widget = DrawTask(
+            target_panel, 
+            task_dto=task_dto, 
+            on_click=self.on_task_clicked
+        )
+        task_widget.pack(pady=4, padx=2, fill="x")
+
+    def reload_task_list(self, newTaskList: list[Task]):
+        for ctg in self.categories:
+            ctg.destroy()
+            
+        self.categories = []
+
+        for tsk in newTaskList:
+            self.place_task(tsk)
+
+    def on_task_clicked(self, task_dto: Task):
+        pass
+
 class App(ctk.CTk):
     def __init__(self, fg_color: str | Tuple[str, str] | None = None):
         super().__init__(fg_color)
@@ -153,36 +247,7 @@ class App(ctk.CTk):
         self.toolMenuPanel = ctk.CTkFrame(self,800,46,10)
         self.toolMenuPanel.place(x=0,y=402)
 
-        # Категории
-        self.urgentTaskPanel = ctk.CTkScrollableFrame(
-            self.tasksPanel,
-            width=174,
-            height=380,
-            corner_radius=10,
-            fg_color="#292929",
-            label_text="Срочные",
-        )
-        self.urgentTaskPanel.place(x=0, y=0)
-
-        self.unurgentTaskPanel = ctk.CTkScrollableFrame(
-            self.tasksPanel,
-            width=174,
-            height=380,
-            corner_radius=10,
-            fg_color="#292929",
-            label_text="Несрочные",
-        )
-        self.unurgentTaskPanel.place(x=202, y=0)
-
-        self.completedTaskPanel = ctk.CTkScrollableFrame(
-            self.tasksPanel,
-            width=174,
-            height=380,
-            corner_radius=10,
-            fg_color="#292929",
-            label_text="Выполненные",
-        )
-        self.completedTaskPanel.place(x=404, y=0)
+        self.categories: list[EndTimePanel] = []
 
         # Другое
         self.btnAddTask = ctk.CTkButton(self.toolMenuPanel,60,40,20,text="Новая задача",command=self.on_new_task_btn_clicked)
@@ -192,31 +257,35 @@ class App(ctk.CTk):
 
         self.now_category: str = "test"
 
-    def place_task(self, task_dto: Task):
-        if task_dto.status == "uncomplited":
-            if task_dto.taskType == "urgent":
-                target_panel = self.urgentTaskPanel
-            else:
-                target_panel = self.unurgentTaskPanel
-        else:
-            target_panel = self.completedTaskPanel
+    def _get_pos_categ_for_task(self, task: Task):
+        print(task)
+        for x,ctg in enumerate(self.categories):
+            print(ctg)
+            if ctg.day == task.endTime.day:
+                return x
+        return -1
 
-        task_widget = DrawTask(
-            target_panel, 
-            task_dto=task_dto, 
-            on_click=self.on_task_clicked
-        )
-        task_widget.pack(pady=4, padx=2, fill="x")
+    def place_task(self, task: Task):
+        if (self._get_pos_categ_for_task(task) == -1):
+            new_categ = EndTimePanel(self.tasksPanel,task.endTime.day)
+            new_categ.on_task_clicked = self.on_task_clicked
+            new_categ.pack(fill="x", pady=5, padx=5)
+            self.categories.append(new_categ)
+
+        self.categories[self._get_pos_categ_for_task(task)-1].place_task(task)
 
     def reload_task_list(self, newTaskList: list[Task]):
-        panels = (
-            self.urgentTaskPanel,
-            self.unurgentTaskPanel,
-            self.completedTaskPanel,
-        )
-        for panel in panels:
-            for widget in panel.winfo_children():
-                widget.destroy()
+        self.categories = []
+
+        for ctg in self.categories:
+            panels = (
+                ctg.urgentTaskPanel,
+                ctg.unurgentTaskPanel,
+                ctg.completedTaskPanel
+            )
+            for panel in panels:
+                for widget in panel.winfo_children():
+                    widget.destroy()
 
         for tsk in newTaskList:
             self.place_task(tsk)
